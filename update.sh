@@ -374,86 +374,89 @@ update_reboot() {
   log_mark "update.sh: still running 60 s after the reboot request, continuing"
 }
 
-if [ "$(uname -m)" = "aarch64" ]; then
-  if [[ $SKIP_SOFTMGR == false ]]; then
-    if [ "$(uname -r)" = "6.6.72-v8+" ]; then
-        echo "Running on 6.6.72-v8+ kernel"
-        # Timing is handled by run_techbase_update's idle/hard watchdog;
-        # no `timeout N` prefix is needed on these commands.
-        run_techbase_update "softmgr update firmware -b x500_6.6.72-beta"
-        result=$?
-        if [ $result -eq 0 ]; then
-            echo "Firmware up to date"
-    
-            echo "Updating softmgr"
-            run_techbase_update "softmgr update softmgr -b x500_6.6.72-beta"
-            softmgr_result=$?
-            if [ $softmgr_result -eq 1 ]; then
-                echo "Softmgr updated successfully - Will reboot now"
-                update_reboot softmgr
-            elif [ $softmgr_result -ne 0 ]; then
-                echo "Softmgr update failed (rc=$softmgr_result) - not rebooting"
-            fi
-
-            echo "Updating lib"
-            run_techbase_update "softmgr update lib -b x500_6.6.72-beta"
-            softmgr_result=$?
-            if [ $softmgr_result -eq 1 ]; then
-                echo "Lib updated successfully - Will reboot now"
-                update_reboot lib
-            elif [ $softmgr_result -ne 0 ]; then
-                echo "Lib update failed (rc=$softmgr_result) - not rebooting"
-            fi
-
-            echo "Updating core"
-            run_techbase_update "softmgr update core -b x500_6.6.72-beta"
-            softmgr_result=$?
-            if [ $softmgr_result -eq 1 ]; then
-                echo "Core updated successfully - Will reboot now"
-                update_reboot core
-            elif [ $softmgr_result -ne 0 ]; then
-                echo "Core update failed (rc=$softmgr_result) - not rebooting"
-            fi
-    
-            echo "Updating imod"
-            run_techbase_update "softmgr update imod -b x500_6.6.72-beta"
-            softmgr_result=$?
-            if [ $softmgr_result -eq 1 ]; then
-                echo "imod package updated successfully"
-            fi
-    
-            echo "Updating java"
-            run_techbase_update "softmgr update java -b x500_6.6.72-beta"
-            softmgr_result=$?
-            if [ $softmgr_result -eq 1 ]; then
-                echo "java package updated successfully"
-            fi
-    
-            echo "Updating all"
-            run_techbase_update "softmgr update all -b x500_6.6.72-beta"
-            softmgr_result=$?
-            if [ $softmgr_result -eq 1 ]; then
-                echo "Packages updated successfully - Will reboot now"
-                update_reboot all
-            elif [ $softmgr_result -ne 0 ]; then
-                echo "Package update failed (rc=$softmgr_result) - not rebooting"
-            fi
-        elif [ $result -eq 1 ]; then
-            echo "Firmware updated successfully - Will reboot now"
-            update_reboot firmware
-        else
-            echo "Error occurred during firmware update (rc=$result) - not rebooting"
-        fi
-    else
-        # Older kernel branch: the helper still owns timing, so the bare
-        # softmgr commands here are correct.
-        run_techbase_update "softmgr update firmware"
-        run_techbase_update "softmgr update core"
-        run_techbase_update "softmgr update lib"
-        run_techbase_update "softmgr update all"
-    fi
-  fi
-fi
+# TEMPORARILY DISABLED (2026-11-26): the techbase update server is insecure.
+# The softmgr/firmware update below must not run from update.sh until this is
+# resolved. setup.sh still runs it, for testing. To re-enable, uncomment the block.
+#if [ "$(uname -m)" = "aarch64" ]; then
+#  if [[ $SKIP_SOFTMGR == false ]]; then
+#    if [ "$(uname -r)" = "6.6.72-v8+" ]; then
+#        echo "Running on 6.6.72-v8+ kernel"
+#        # Timing is handled by run_techbase_update's idle/hard watchdog;
+#        # no `timeout N` prefix is needed on these commands.
+#        run_techbase_update "softmgr update firmware -b x500_6.6.72-beta"
+#        result=$?
+#        if [ $result -eq 0 ]; then
+#            echo "Firmware up to date"
+#    
+#            echo "Updating softmgr"
+#            run_techbase_update "softmgr update softmgr -b x500_6.6.72-beta"
+#            softmgr_result=$?
+#            if [ $softmgr_result -eq 1 ]; then
+#                echo "Softmgr updated successfully - Will reboot now"
+#                update_reboot softmgr
+#            elif [ $softmgr_result -ne 0 ]; then
+#                echo "Softmgr update failed (rc=$softmgr_result) - not rebooting"
+#            fi
+#
+#            echo "Updating lib"
+#            run_techbase_update "softmgr update lib -b x500_6.6.72-beta"
+#            softmgr_result=$?
+#            if [ $softmgr_result -eq 1 ]; then
+#                echo "Lib updated successfully - Will reboot now"
+#                update_reboot lib
+#            elif [ $softmgr_result -ne 0 ]; then
+#                echo "Lib update failed (rc=$softmgr_result) - not rebooting"
+#            fi
+#
+#            echo "Updating core"
+#            run_techbase_update "softmgr update core -b x500_6.6.72-beta"
+#            softmgr_result=$?
+#            if [ $softmgr_result -eq 1 ]; then
+#                echo "Core updated successfully - Will reboot now"
+#                update_reboot core
+#            elif [ $softmgr_result -ne 0 ]; then
+#                echo "Core update failed (rc=$softmgr_result) - not rebooting"
+#            fi
+#    
+#            echo "Updating imod"
+#            run_techbase_update "softmgr update imod -b x500_6.6.72-beta"
+#            softmgr_result=$?
+#            if [ $softmgr_result -eq 1 ]; then
+#                echo "imod package updated successfully"
+#            fi
+#    
+#            echo "Updating java"
+#            run_techbase_update "softmgr update java -b x500_6.6.72-beta"
+#            softmgr_result=$?
+#            if [ $softmgr_result -eq 1 ]; then
+#                echo "java package updated successfully"
+#            fi
+#    
+#            echo "Updating all"
+#            run_techbase_update "softmgr update all -b x500_6.6.72-beta"
+#            softmgr_result=$?
+#            if [ $softmgr_result -eq 1 ]; then
+#                echo "Packages updated successfully - Will reboot now"
+#                update_reboot all
+#            elif [ $softmgr_result -ne 0 ]; then
+#                echo "Package update failed (rc=$softmgr_result) - not rebooting"
+#            fi
+#        elif [ $result -eq 1 ]; then
+#            echo "Firmware updated successfully - Will reboot now"
+#            update_reboot firmware
+#        else
+#            echo "Error occurred during firmware update (rc=$result) - not rebooting"
+#        fi
+#    else
+#        # Older kernel branch: the helper still owns timing, so the bare
+#        # softmgr commands here are correct.
+#        run_techbase_update "softmgr update firmware"
+#        run_techbase_update "softmgr update core"
+#        run_techbase_update "softmgr update lib"
+#        run_techbase_update "softmgr update all"
+#    fi
+#  fi
+#fi
 
 if [ "$(uname -r)" != "6.6.72-v8+" ]; then
 cp dhcpcd.backup /etc/dhcpcd.conf
